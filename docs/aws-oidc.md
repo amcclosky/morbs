@@ -15,19 +15,27 @@ The subject pattern matches the default thread-scoped token of any thread the us
 
 [`tools/aws-credentials.sh`](../tools/aws-credentials.sh) is an AWS `credential_process`. It mints a five-minute ID token with `amp orb id-token`, calls `AssumeRoleWithWebIdentity` (an unsigned STS call), and prints one-hour credentials. The AWS CLI and SDKs run it again before the credentials expire.
 
-## Orb settings
+## Install in any orb
+
+The helper needs only `amp`, `curl`, and `python3`, so it works in orbs for any project. This copies it to `~/.local/bin/amp-aws-credentials` and makes it the default profile's `credential_process` in `~/.aws/config`:
+
+```bash
+curl -fsSLo /tmp/amp-aws-credentials https://raw.githubusercontent.com/amcclosky/morbs/main/tools/aws-credentials.sh
+bash /tmp/amp-aws-credentials install
+```
+
+Put those two lines in a project's pre-setup script so its snapshot includes them and every new orb starts ready. Replace `main` with a commit SHA to pin the version you reviewed. The installer stops instead of overwriting an `~/.aws/config` it did not write.
 
 Set these as personal (or project) environment variables, not secrets:
 
 | Variable | Value |
 | --- | --- |
 | `AMP_AWS_ROLE_ARN` | `arn:aws:iam::<account-id>:role/<role-name>` |
-| `AWS_CONFIG_FILE` | `$HOME/workspace/repo/tools/aws-config` |
 | `AWS_REGION` | Your default region |
 
 `AMP_AWS_AUDIENCE` overrides the audience and `AMP_AWS_SESSION_SECONDS` the session length, which cannot exceed the role's maximum.
 
-Static `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and `AWS_SESSION_TOKEN` take precedence over the config file. Remove them from Amp settings so the helper is used.
+Static `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and `AWS_SESSION_TOKEN` take precedence over `~/.aws/config`. Remove them from Amp settings so the helper is used.
 
 Check it in an orb:
 

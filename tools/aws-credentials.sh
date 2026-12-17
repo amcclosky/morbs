@@ -1,7 +1,23 @@
 #!/usr/bin/env bash
 # AWS credential_process helper for Amp orbs: trades the orb's Amp OIDC token
 # for temporary credentials of $AMP_AWS_ROLE_ARN. See docs/aws-oidc.md.
+# `aws-credentials.sh install` copies this script to ~/.local/bin and makes it
+# the default profile's credential_process in ~/.aws/config.
 set -euo pipefail
+
+if [[ "${1:-}" == install ]]; then
+  bin="$HOME/.local/bin/amp-aws-credentials"
+  config="${AWS_CONFIG_FILE:-$HOME/.aws/config}"
+  mkdir -p "$(dirname "$bin")" "$(dirname "$config")"
+  [[ "$(realpath "$0")" == "$bin" ]] || install -m 755 "$0" "$bin"
+  if [[ -s "$config" ]] && ! grep -q amp-aws-credentials "$config"; then
+    echo "$config already exists; add: credential_process = $bin" >&2
+    exit 1
+  fi
+  printf '[default]\ncredential_process = %s\n' "$bin" >"$config"
+  echo "Installed $bin and $config"
+  exit
+fi
 
 : "${AMP_AWS_ROLE_ARN:?Set AMP_AWS_ROLE_ARN to the role orbs assume}"
 account="$(cut -d: -f5 <<<"$AMP_AWS_ROLE_ARN")"

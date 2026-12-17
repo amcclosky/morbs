@@ -1,3 +1,0 @@
-# AWS config for Amp orbs. Point AWS_CONFIG_FILE here; see docs/aws-oidc.md.
-[default]
-credential_process = sh -c 'exec "$HOME/workspace/repo/tools/aws-credentials.sh"'
